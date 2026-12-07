@@ -175,6 +175,10 @@ changes (where available).
   image is still processing, reducing the wait when opening images with
   expensive processing modules enabled.
 
+- While an image is open in the darkroom, the raw files of the next and
+  previous images in the collection are decoded in the background, so
+  moving on to them no longer starts with a wait for the file to load.
+
 - Replaced quadratic XMP history writes with a linear algorithm.
 
 - Don't invalidate the pixelpipe cache on every commit
