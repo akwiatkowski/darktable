@@ -171,6 +171,10 @@ changes (where available).
 
 ## Performance Improvements
 
+- Show the edited low-resolution preview in darkroom while the detailed
+  image is still processing, reducing the wait when opening images with
+  expensive processing modules enabled.
+
 - Replaced quadratic XMP history writes with a linear algorithm.
 
 - Don't invalidate the pixelpipe cache on every commit
