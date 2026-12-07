@@ -670,9 +670,9 @@ void dt_dev_process_image_job(dt_develop_t *dev,
                               dt_signal_t signal,
                               const int devid)
 {
-  if(dev->full.pipe->loading && pipe != dev->full.pipe)
+  if(dev->full.pipe->loading && port && pipe != dev->full.pipe)
   {
-    // raw is already loading, no use starting another file access, we wait.
+    // defer the second viewport; the low-resolution preview shares the synchronized raw cache
     return;
   }
 
@@ -712,7 +712,8 @@ void dt_dev_process_image_job(dt_develop_t *dev,
     dt_control_busy_leave();
     pipe->status = DT_DEV_PIXELPIPE_DIRTY;
     dt_pthread_mutex_unlock(&pipe->mutex);
-    dev->image_invalid_cnt++;
+    // a best-effort preview miss is pending work, not a failed raw load
+    if(port) dev->image_invalid_cnt++;
     return; // not loaded yet. load will issue a gtk redraw on
             // completion, which in turn will trigger us again later.
   }
