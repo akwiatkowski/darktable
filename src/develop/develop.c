@@ -734,14 +734,20 @@ void dt_dev_process_image_job(dt_develop_t *dev,
     dt_pthread_mutex_unlock(&dev->history_mutex);
     if(pipe == dev->full.pipe)
     {
-      if(dev->image_force_reload) dt_dev_pixelpipe_cache_flush(pipe);
+      const gboolean force_reload = dev->image_force_reload;
+      if(force_reload) dt_dev_pixelpipe_cache_flush(pipe);
       dev->image_force_reload = FALSE;
       if(dev->gui_attached)
       {
-        // during load, a mipf update could have been issued.
-        dev->preview_pipe->input_changed = TRUE;
-        dev->preview_pipe->status = DT_DEV_PIXELPIPE_DIRTY;
-        dev->preview_pipe->changed |= DT_DEV_PIPE_SYNCH;
+        // during load, a mipf update could have been issued. a preview pipe
+        // that got ahead of us already has this image's nodes and input:
+        // restarting it would only render the same preview a second time
+        if(force_reload || dev->preview_pipe->loading)
+        {
+          dev->preview_pipe->input_changed = TRUE;
+          dev->preview_pipe->status = DT_DEV_PIXELPIPE_DIRTY;
+          dev->preview_pipe->changed |= DT_DEV_PIPE_SYNCH;
+        }
         dev->preview2.pipe->input_changed = TRUE;
         dev->preview2.pipe->status = DT_DEV_PIXELPIPE_DIRTY;
         dev->preview2.pipe->changed |= DT_DEV_PIPE_SYNCH;
